@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Company Reviews</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="heading">
+    <h1>Explore Companies</h1>
+    <p>Discover workplaces and employee experiences.</p>
+  </div>
+
+  <div class="company-list">
+
+    @for (company of companies; track company.name) {
+
+
+
+      <ion-card class="company-card">
+
+        <ion-card-content>
+
+          <div class="company-row">
+
+            <img
+              [src]="company.logo"
+              [alt]="company.name + ' logo'"
+              class="company-logo"
+            >
+
+            <div class="company-info">
+
+              <h2>{{ company.name }}</h2>
+
+              <p class="industry">{{ company.industry }}</p>
+
+              <div class="rating">
+                ⭐ {{ company.rating }} / 5
+              </div>
+
+              <p class="reviews">
+                {{ company.reviews }} employee reviews
+              </p>
+
+            </div>
+
+          </div>
+
+          <p class="description">
+            {{ company.description }}
+          </p>
+
+          <ion-button
+            expand="block"
+            fill="outline"
+            size="small"
+            (click)="openCompany(company)"
+          >
+            View Company Profile
+            <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+          </ion-button>
+
+        </ion-card-content>
+
+      </ion-card>
+    }
+
+  </div>
+
+</ion-content>

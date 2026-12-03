@@ -1,0 +1,50 @@
+h2 {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.company-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.company-logo {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  border-radius: 12px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #ddd;
+  flex-shrink: 0;
+}
+
+.company-info {
+  flex: 1;
+}
+
+.company-info h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.company-info p {
+  margin: 5px 0;
+  color: gray;
+}
+
+.rating {
+  color: #e6a000;
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.company-info small {
+  color: gray;
+}
+
+.description {
+  margin-top: 15px;
+  color: #666;
+}
