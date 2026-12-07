@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Sign up</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="heading">
+    <h1>Create your profile</h1>
+    <p>Tell us a little about you, then browse company reviews.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <ion-item lines="full">
+      <ion-input
+        label="Name"
+        labelPlacement="stacked"
+        formControlName="name"
+        placeholder="Your name"
+        autocomplete="name"
+      ></ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-input
+        label="Age"
+        labelPlacement="stacked"
+        type="number"
+        inputmode="numeric"
+        formControlName="age"
+        placeholder="Your age"
+        min="1"
+        max="120"
+      ></ion-input>
+    </ion-item>
+
+    <div class="role-field">
+      <ion-label>I am</ion-label>
+      <ion-segment formControlName="role">
+        <ion-segment-button value="student">
+          <ion-label>Student</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="job">
+          <ion-label>Job</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    @if (error) {
+      <p class="form-error">{{ error }}</p>
+    }
+
+    <ion-button expand="block" type="submit" class="submit">Sign up</ion-button>
+  </form>
+
+  <p class="switch">
+    Already signed up?
+    <a routerLink="/login">Log in</a>
+  </p>
+</ion-content>

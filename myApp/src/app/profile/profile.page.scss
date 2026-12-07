@@ -37,3 +37,53 @@
   margin-top: 15px;
   color: #666;
 }
+
+.section {
+  margin-top: 28px;
+}
+
+.section h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.section p,
+.section li {
+  color: #444;
+  line-height: 1.5;
+}
+
+.section ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.review-card {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.review-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.review-top h4 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.review-meta {
+  margin: 6px 0;
+  color: gray;
+  font-size: 13px;
+}
+
+.review-comment {
+  margin: 0;
+}

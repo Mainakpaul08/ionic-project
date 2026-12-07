@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Log in</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="heading">
+    <h1>Welcome back</h1>
+    <p>Enter the name you signed up with.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <ion-item lines="full">
+      <ion-input
+        label="Name"
+        labelPlacement="stacked"
+        formControlName="name"
+        placeholder="Your name"
+        autocomplete="name"
+      ></ion-input>
+    </ion-item>
+
+    @if (error) {
+      <p class="form-error">{{ error }}</p>
+    }
+
+    <ion-button expand="block" type="submit" class="submit">Log in</ion-button>
+  </form>
+
+  <p class="switch">
+    New here?
+    <a routerLink="/signup">Create a profile</a>
+  </p>
+</ion-content>

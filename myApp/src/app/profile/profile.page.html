@@ -19,6 +19,30 @@
       </div>
     </div>
     <p class="description">{{ company.description }}</p>
+
+    <section class="section">
+      <h3>Work culture</h3>
+      <p>{{ company.workCulture }}</p>
+      <ul>
+        @for (point of company.cultureHighlights; track point) {
+          <li>{{ point }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="section">
+      <h3>Employee reviews</h3>
+      @for (review of company.employeeReviews; track review.author + review.title) {
+        <article class="review-card">
+          <div class="review-top">
+            <h4>{{ review.title }}</h4>
+            <span class="rating">⭐ {{ review.rating }} / 5</span>
+          </div>
+          <p class="review-meta">{{ review.author }} · {{ review.role }} · {{ review.date }}</p>
+          <p class="review-comment">{{ review.comment }}</p>
+        </article>
+      }
+    </section>
   } @else {
     <p>Select a company from the home page to see its profile.</p>
   }

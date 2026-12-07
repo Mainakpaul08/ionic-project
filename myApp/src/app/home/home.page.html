@@ -1,6 +1,12 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-title>Company Reviews</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">
+        Log out
+        <ion-icon name="log-out-outline" slot="end"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -8,6 +14,9 @@
 
   <div class="heading">
     <h1>Explore Companies</h1>
+    @if (user) {
+      <p>Hello, {{ user.name }}. You are {{ user.age }} and listed as {{ user.role === 'student' ? 'a student' : 'working' }}.</p>
+    }
     <p>Discover workplaces and employee experiences.</p>
   </div>
 

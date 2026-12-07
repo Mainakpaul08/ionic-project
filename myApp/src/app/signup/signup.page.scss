@@ -1,0 +1,40 @@
+.heading h1 {
+  margin-bottom: 6px;
+  font-size: 26px;
+}
+
+.heading p {
+  margin-top: 0;
+  color: #666;
+}
+
+.role-field {
+  margin-top: 18px;
+}
+
+.role-field ion-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #666;
+}
+
+.submit {
+  margin-top: 24px;
+}
+
+.form-error {
+  margin: 16px 0 0;
+  color: var(--ion-color-danger, #eb445a);
+}
+
+.switch {
+  text-align: center;
+  color: #666;
+}
+
+.switch a {
+  color: var(--ion-color-primary, #3880ff);
+  font-weight: 600;
+  text-decoration: none;
+}
