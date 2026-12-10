@@ -3,8 +3,17 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "workspaces": [
+    "myApp"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "npm --prefix myApp run dev",
+    "start": "npm --prefix myApp run start",
+    "build": "npm --prefix myApp run build",
+    "lint": "npm --prefix myApp run lint",
+    "test": "npm --prefix myApp run test:unit",
+    "cap:sync": "npm --prefix myApp run cap:sync",
+    "cap:copy": "npm --prefix myApp run cap:copy"
   },
   "keywords": [],
   "type": "commonjs"

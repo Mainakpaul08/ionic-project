@@ -3,47 +3,246 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ company?.name || 'Company' }}</ion-title>
+    <ion-title>{{ company()?.name || 'Company' }}</ion-title>
+    @if (company()) {
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleBookmark()" [attr.aria-label]="isBookmarked() ? 'Remove bookmark' : 'Save company'">
+        <ion-icon [name]="isBookmarked() ? 'bookmark' : 'bookmark-outline'" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button (click)="shareCompany()" aria-label="Share company">
+        <ion-icon name="share-social-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  @if (company) {
-    <div class="company-row">
-      <img [src]="company.logo" [alt]="company.name + ' logo'" class="company-logo" />
-      <div class="company-info">
-        <h2>{{ company.name }}</h2>
-        <p class="industry">{{ company.industry }}</p>
-        <div class="rating">⭐ {{ company.rating }} / 5</div>
-        <p class="reviews">{{ company.reviews }} employee reviews</p>
+  @if (company(); as current) {
+  <div class="company-row">
+    <img [src]="current.logo" [alt]="current.name + ' logo'" class="company-logo" />
+    <div class="company-info">
+      <h2>{{ current.name }}</h2>
+      <p class="industry">{{ current.industry }}</p>
+      <div class="rating">★ {{ current.rating }} / 5</div>
+      <p class="reviews">{{ current.reviews }} employee reviews</p>
+    </div>
+  </div>
+  <p class="description">{{ current.description }}</p>
+
+  <div class="facts-grid">
+    <div class="fact-item">
+      <ion-icon name="location-outline"></ion-icon>
+      <div>
+        <span class="fact-label">Headquarters</span>
+        <strong>{{ current.headquarters }}</strong>
       </div>
     </div>
-    <p class="description">{{ company.description }}</p>
+    <div class="fact-item">
+      <ion-icon name="briefcase-outline"></ion-icon>
+      <div>
+        <span class="fact-label">Work Model</span>
+        <strong>{{ current.workModel }}</strong>
+      </div>
+    </div>
+    <div class="fact-item">
+      <ion-icon name="people-outline"></ion-icon>
+      <div>
+        <span class="fact-label">Company Size</span>
+        <strong>{{ current.size }}</strong>
+      </div>
+    </div>
+    <div class="fact-item">
+      <ion-icon name="cash-outline"></ion-icon>
+      <div>
+        <span class="fact-label">Typical Pay</span>
+        <strong>{{ current.salaryRange }}</strong>
+      </div>
+    </div>
+  </div>
 
-    <section class="section">
-      <h3>Work culture</h3>
-      <p>{{ company.workCulture }}</p>
-      <ul>
-        @for (point of company.cultureHighlights; track point) {
-          <li>{{ point }}</li>
-        }
-      </ul>
-    </section>
+  <section class="section">
+    <h3>Rating breakdown</h3>
+    <div class="breakdown-list">
+      <div class="breakdown-row">
+        <div class="breakdown-label">
+          <span>Work-life balance</span>
+          <strong>{{ current.categoryRatings.workLife }}</strong>
+        </div>
+        <ion-progress-bar [value]="current.categoryRatings.workLife / 5"></ion-progress-bar>
+      </div>
+      <div class="breakdown-row">
+        <div class="breakdown-label">
+          <span>Culture &amp; values</span>
+          <strong>{{ current.categoryRatings.culture }}</strong>
+        </div>
+        <ion-progress-bar [value]="current.categoryRatings.culture / 5"></ion-progress-bar>
+      </div>
+      <div class="breakdown-row">
+        <div class="breakdown-label">
+          <span>Career growth</span>
+          <strong>{{ current.categoryRatings.careerGrowth }}</strong>
+        </div>
+        <ion-progress-bar [value]="current.categoryRatings.careerGrowth / 5"></ion-progress-bar>
+      </div>
+      <div class="breakdown-row">
+        <div class="breakdown-label">
+          <span>Compensation &amp; benefits</span>
+          <strong>{{ current.categoryRatings.compensation }}</strong>
+        </div>
+        <ion-progress-bar [value]="current.categoryRatings.compensation / 5"></ion-progress-bar>
+      </div>
+    </div>
+  </section>
 
-    <section class="section">
-      <h3>Employee reviews</h3>
-      @for (review of company.employeeReviews; track review.author + review.title) {
-        <article class="review-card">
-          <div class="review-top">
-            <h4>{{ review.title }}</h4>
-            <span class="rating">⭐ {{ review.rating }} / 5</span>
-          </div>
-          <p class="review-meta">{{ review.author }} · {{ review.role }} · {{ review.date }}</p>
-          <p class="review-comment">{{ review.comment }}</p>
-        </article>
+  <section class="section">
+    <h3>Work culture</h3>
+    <p>{{ current.workCulture }}</p>
+    <ul>
+      @for (point of current.cultureHighlights; track point) {
+      <li>{{ point }}</li>
       }
-    </section>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="reviews-header">
+      <h3>Employee reviews ({{ current.employeeReviews.length }})</h3>
+      <ion-button size="small" [fill]="showReviewForm ? 'outline' : 'solid'" (click)="toggleReviewForm()">
+        <ion-icon name="create-outline" slot="start"></ion-icon>
+        {{ showReviewForm ? 'Cancel' : 'Write Review' }}
+      </ion-button>
+    </div>
+
+    @if (showReviewForm) {
+    <form class="review-form" [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+      <div class="star-picker">
+        <span>Your rating:</span>
+        <div class="stars">
+          @for (value of stars; track value) {
+          <button
+            type="button"
+            class="star-btn"
+            (click)="setRating(value)"
+            [attr.aria-label]="value + ' out of 5 stars'"
+          >
+            <ion-icon [name]="value <= selectedRating() ? 'star' : 'star-outline'"></ion-icon>
+          </button>
+          }
+        </div>
+      </div>
+
+      <ion-item lines="full">
+        <ion-input
+          label="Your role"
+          labelPlacement="stacked"
+          formControlName="role"
+          placeholder="e.g. Software Engineer"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-input
+          label="Headline"
+          labelPlacement="stacked"
+          formControlName="title"
+          placeholder="Summarize your experience"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-input
+          label="Pros (optional)"
+          labelPlacement="stacked"
+          formControlName="pros"
+          placeholder="What stood out positively?"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-input
+          label="Cons (optional)"
+          labelPlacement="stacked"
+          formControlName="cons"
+          placeholder="What could be improved?"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-textarea
+          label="Your review"
+          labelPlacement="stacked"
+          formControlName="comment"
+          placeholder="Share details about the team, culture, and growth..."
+          [rows]="3"
+        ></ion-textarea>
+      </ion-item>
+
+      @if (reviewError) {
+      <p class="form-error">{{ reviewError }}</p>
+      }
+
+      <ion-button expand="block" type="submit" class="submit-review-btn">Publish Review</ion-button>
+    </form>
+    }
+
+    <ion-segment [value]="reviewFilter()" (ionChange)="onFilterChange($event)" class="review-filter">
+      <ion-segment-button value="all">
+        <ion-label>All</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="5">
+        <ion-label>5★</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="4">
+        <ion-label>4★</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="3-or-less">
+        <ion-label>≤ 3★</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    @for (review of filteredReviews(); track review.id) {
+    <article class="review-card">
+      <div class="review-top">
+        <h4>{{ review.title }}</h4>
+        <span class="rating">★ {{ review.rating }} / 5</span>
+      </div>
+      <p class="review-meta">{{ review.author }} · {{ review.role }} · {{ review.date }}</p>
+      <p class="review-comment">{{ review.comment }}</p>
+
+      @if (review.pros || review.cons) {
+      <div class="pros-cons">
+        @if (review.pros) {
+        <p><strong>Pros:</strong> {{ review.pros }}</p>
+        } @if (review.cons) {
+        <p><strong>Cons:</strong> {{ review.cons }}</p>
+        }
+      </div>
+      }
+
+      <div class="review-footer">
+        <ion-button
+          size="small"
+          [fill]="hasVotedHelpful(review.id) ? 'solid' : 'clear'"
+          (click)="toggleHelpful(review.id)"
+        >
+          <ion-icon [name]="hasVotedHelpful(review.id) ? 'thumbs-up' : 'thumbs-up-outline'" slot="start"></ion-icon>
+          Helpful ({{ review.helpfulCount }})
+        </ion-button>
+      </div>
+    </article>
+    } @empty {
+    <p class="empty-reviews">No reviews match this rating filter yet. Be the first to share your experience!</p>
+    }
+  </section>
   } @else {
-    <p>Select a company from the home page to see its profile.</p>
+  <p>Select a company from the home page to see its profile.</p>
   }
+
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="2000"
+    (didDismiss)="toastMessage = ''"
+  ></ion-toast>
 </ion-content>

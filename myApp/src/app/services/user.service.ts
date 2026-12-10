@@ -28,9 +28,7 @@ export class UserService {
   }
 
   login(name: string): AppUser | null {
-    const user = this.readUsers().find(
-      (saved) => saved.name.toLowerCase() === name.trim().toLowerCase(),
-    );
+    const user = this.readUsers().find((saved) => saved.name.toLowerCase() === name.trim().toLowerCase());
     if (!user) {
       return null;
     }

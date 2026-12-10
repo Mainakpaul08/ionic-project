@@ -2,6 +2,12 @@
   <ion-toolbar color="primary">
     <ion-title>Company Reviews</ion-title>
     <ion-buttons slot="end">
+      <ion-button (click)="openAddModal()" aria-label="Add company">
+        <ion-icon name="add-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button (click)="openCompare()" aria-label="Compare companies">
+        <ion-icon name="git-compare-outline" slot="icon-only"></ion-icon>
+      </ion-button>
       <ion-button (click)="logout()">
         Log out
         <ion-icon name="log-out-outline" slot="end"></ion-icon>
@@ -11,70 +17,249 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-
   <div class="heading">
     <h1>Explore Companies</h1>
     @if (user) {
-      <p>Hello, {{ user.name }}. You are {{ user.age }} and listed as {{ user.role === 'student' ? 'a student' : 'working' }}.</p>
+    <p>
+      Hello, {{ user.name }}. You are {{ user.age }} and listed as {{ user.role === 'student' ? 'a student' : 'working'
+      }}.
+    </p>
     }
-    <p>Discover workplaces and employee experiences.</p>
+    <p class="subtitle">Discover workplaces, compare ratings, and share employee experiences.</p>
   </div>
 
+  <ion-searchbar
+    placeholder="Search by name, industry, city, or remote..."
+    [debounce]="150"
+    [value]="searchTerm()"
+    (ionInput)="onSearchChange($event)"
+    class="searchbar"
+  ></ion-searchbar>
+
+  <ion-segment [value]="activeTab()" (ionChange)="onTabChange($event)" class="view-segment">
+    <ion-segment-button value="all">
+      <ion-label>All</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="saved">
+      <ion-label>Saved ({{ savedCount() }})</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <div class="filter-row">
+    <ion-select
+      label="Industry"
+      labelPlacement="stacked"
+      interface="popover"
+      [value]="selectedIndustry()"
+      (ionChange)="onIndustryChange($event)"
+    >
+      <ion-select-option value="all">All industries</ion-select-option>
+      @for (industry of industries(); track industry) {
+      <ion-select-option [value]="industry">{{ industry }}</ion-select-option>
+      }
+    </ion-select>
+
+    <ion-select
+      label="Sort by"
+      labelPlacement="stacked"
+      interface="popover"
+      [value]="sortBy()"
+      (ionChange)="onSortChange($event)"
+    >
+      <ion-select-option value="rating">Highest rated</ion-select-option>
+      <ion-select-option value="reviews">Most reviewed</ion-select-option>
+      <ion-select-option value="name">Name (A–Z)</ion-select-option>
+    </ion-select>
+  </div>
+
+  @if (compareSlugs().length > 0) {
+  <div class="compare-banner">
+    <span>{{ compareSlugs().length }} of 2 selected to compare</span>
+    <div class="compare-actions">
+      <ion-button size="small" fill="clear" (click)="clearCompare()">Clear</ion-button>
+      <ion-button size="small" [disabled]="compareSlugs().length < 2" (click)="openCompare()"> Compare now </ion-button>
+    </div>
+  </div>
+  }
+
   <div class="company-list">
+    @for (company of filteredCompanies(); track company.slug) {
+    <ion-card class="company-card">
+      <ion-card-content>
+        <div class="company-row">
+          <img [src]="company.logo" [alt]="company.name + ' logo'" class="company-logo" />
 
-    @for (company of companies; track company.name) {
-
-
-
-      <ion-card class="company-card">
-
-        <ion-card-content>
-
-          <div class="company-row">
-
-            <img
-              [src]="company.logo"
-              [alt]="company.name + ' logo'"
-              class="company-logo"
-            >
-
-            <div class="company-info">
-
+          <div class="company-info">
+            <div class="title-row">
               <h2>{{ company.name }}</h2>
-
-              <p class="industry">{{ company.industry }}</p>
-
-              <div class="rating">
-                ⭐ {{ company.rating }} / 5
-              </div>
-
-              <p class="reviews">
-                {{ company.reviews }} employee reviews
-              </p>
-
+              <ion-button
+                fill="clear"
+                size="small"
+                class="bookmark-btn"
+                [attr.aria-label]="isBookmarked(company.slug) ? 'Remove bookmark' : 'Save company'"
+                (click)="toggleBookmark(company, $event)"
+              >
+                <ion-icon
+                  [name]="isBookmarked(company.slug) ? 'bookmark' : 'bookmark-outline'"
+                  [color]="isBookmarked(company.slug) ? 'primary' : 'medium'"
+                  slot="icon-only"
+                ></ion-icon>
+              </ion-button>
             </div>
 
+            <p class="industry">{{ company.industry }} · {{ company.workModel }}</p>
+
+            <div class="rating">★ {{ company.rating }} / 5 · {{ company.reviews }} reviews</div>
+
+            <p class="meta">
+              <ion-icon name="location-outline"></ion-icon>
+              {{ company.headquarters }} · {{ company.salaryRange }}
+            </p>
           </div>
+        </div>
 
-          <p class="description">
-            {{ company.description }}
-          </p>
+        <p class="description">{{ company.description }}</p>
 
-          <ion-button
-            expand="block"
-            fill="outline"
-            size="small"
-            (click)="openCompany(company)"
-          >
-            View Company Profile
+        <div class="card-actions">
+          <ion-button expand="block" fill="outline" size="small" class="profile-btn" (click)="openCompany(company)">
+            View Profile
             <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
           </ion-button>
 
-        </ion-card-content>
-
-      </ion-card>
+          <ion-button
+            size="small"
+            [fill]="isSelectedForCompare(company.slug) ? 'solid' : 'clear'"
+            (click)="toggleCompare(company, $event)"
+          >
+            <ion-icon name="git-compare-outline" slot="start"></ion-icon>
+            {{ isSelectedForCompare(company.slug) ? 'Selected' : 'Compare' }}
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    } @empty {
+    <div class="empty-state">
+      <h3>No companies match your filters</h3>
+      <p>
+        @if (activeTab() === 'saved') { Tap the bookmark icon on any company to save it here. } @else { Try clearing
+        your search or add a new company to the directory. }
+      </p>
+      <ion-button size="small" fill="outline" (click)="openAddModal()">Add a Company</ion-button>
+    </div>
     }
-
   </div>
 
+  <ion-modal [isOpen]="isAddModalOpen" (didDismiss)="closeAddModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>Add Company</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeAddModal()" aria-label="Close">
+              <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <form [formGroup]="addCompanyForm" (ngSubmit)="submitNewCompany()">
+          <ion-item lines="full">
+            <ion-input
+              label="Company name"
+              labelPlacement="stacked"
+              formControlName="name"
+              placeholder="e.g. Figma"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-input
+              label="Industry"
+              labelPlacement="stacked"
+              formControlName="industry"
+              placeholder="e.g. Design Software"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-input
+              label="Headquarters"
+              labelPlacement="stacked"
+              formControlName="headquarters"
+              placeholder="e.g. San Francisco, CA"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-select label="Work model" labelPlacement="stacked" formControlName="workModel">
+              <ion-select-option value="Hybrid">Hybrid</ion-select-option>
+              <ion-select-option value="Remote">Remote</ion-select-option>
+              <ion-select-option value="On-site">On-site</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-input
+              label="Company size"
+              labelPlacement="stacked"
+              formControlName="size"
+              placeholder="e.g. 1,500+ employees"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-input
+              label="Salary range"
+              labelPlacement="stacked"
+              formControlName="salaryRange"
+              placeholder="e.g. $130k – $240k"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-input
+              label="Website domain (optional)"
+              labelPlacement="stacked"
+              formControlName="websiteDomain"
+              placeholder="e.g. figma.com"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-textarea
+              label="Short summary"
+              labelPlacement="stacked"
+              formControlName="description"
+              placeholder="One-line overview of the workplace"
+              [rows]="2"
+            ></ion-textarea>
+          </ion-item>
+
+          <ion-item lines="full">
+            <ion-textarea
+              label="Work culture"
+              labelPlacement="stacked"
+              formControlName="workCulture"
+              placeholder="Describe how teams collaborate, pace, and benefits"
+              [rows]="3"
+            ></ion-textarea>
+          </ion-item>
+
+          @if (addError) {
+          <p class="form-error">{{ addError }}</p>
+          }
+
+          <ion-button expand="block" type="submit" class="modal-submit">Save Company</ion-button>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-toast
+    [isOpen]="!!toastMessage"
+    [message]="toastMessage"
+    [duration]="2000"
+    (didDismiss)="toastMessage = ''"
+  ></ion-toast>
 </ion-content>

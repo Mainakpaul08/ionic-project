@@ -1,69 +1,170 @@
 .company-row {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 14px;
 }
 
 .company-logo {
-  width: 65px;
-  height: 65px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   border-radius: 12px;
   padding: 8px;
   background: #fff;
-  border: 1px solid #ddd;
+  border: 1px solid var(--ion-color-light-shade);
   flex-shrink: 0;
 }
 
 .company-info h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .company-info p,
 .reviews,
 .industry {
-  margin: 5px 0;
-  color: gray;
+  margin: 4px 0;
+  color: var(--ion-color-medium);
 }
 
 .rating {
-  color: #e6a000;
-  font-weight: bold;
-  margin: 5px 0;
+  color: #d99000;
+  font-weight: 700;
+  margin: 4px 0;
 }
 
 .description {
-  margin-top: 15px;
-  color: #666;
+  margin-top: 14px;
+  color: var(--ion-text-color);
+  opacity: 0.85;
+}
+
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.fact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ion-color-light-shade);
+  background: var(--ion-card-background, transparent);
+}
+
+.fact-item ion-icon {
+  font-size: 18px;
+  color: var(--ion-color-primary);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.fact-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ion-color-medium);
+}
+
+.fact-item strong {
+  font-size: 13px;
 }
 
 .section {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .section h3 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-size: 18px;
 }
 
 .section p,
 .section li {
-  color: #444;
   line-height: 1.5;
 }
 
 .section ul {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   padding-left: 18px;
 }
 
-.review-card {
-  margin-top: 14px;
-  padding: 14px;
-  border: 1px solid #e4e4e4;
+.breakdown-list {
+  display: grid;
+  gap: 10px;
+}
+
+.breakdown-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.reviews-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.reviews-header h3 {
+  margin: 0;
+}
+
+.review-form {
+  padding: 12px;
+  margin-bottom: 14px;
   border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.04);
+}
+
+.star-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.stars {
+  display: flex;
+  gap: 4px;
+}
+
+.star-btn {
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  font-size: 24px;
+  color: #d99000;
+  cursor: pointer;
+}
+
+.submit-review-btn {
+  margin-top: 14px;
+}
+
+.form-error {
+  color: var(--ion-color-danger);
+  font-size: 13px;
+  margin: 10px 4px 0;
+}
+
+.review-filter {
+  margin-bottom: 12px;
+}
+
+.review-card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 12px;
+  background: var(--ion-card-background, transparent);
 }
 
 .review-top {
@@ -80,10 +181,31 @@
 
 .review-meta {
   margin: 6px 0;
-  color: gray;
+  color: var(--ion-color-medium);
   font-size: 13px;
 }
 
 .review-comment {
   margin: 0;
+}
+
+.pros-cons {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.pros-cons p {
+  margin: 4px 0;
+}
+
+.review-footer {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.empty-reviews {
+  color: var(--ion-color-medium);
+  text-align: center;
+  padding: 20px 8px;
 }

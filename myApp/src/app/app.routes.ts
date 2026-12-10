@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
+
 import { authGuard, guestGuard } from './services/auth.guard';
 
 export const routes: Routes = [
@@ -18,9 +19,19 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
+    path: 'company-details/:slug',
+    canActivate: [authGuard],
+    loadComponent: () => import('./profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
     path: 'company-details',
     canActivate: [authGuard],
     loadComponent: () => import('./profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'compare',
+    canActivate: [authGuard],
+    loadComponent: () => import('./compare/compare.page').then((m) => m.ComparePage),
   },
   {
     path: '',

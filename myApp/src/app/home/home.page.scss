@@ -1,50 +1,138 @@
-h2 {
-  font-size: 20px;
-  font-weight: bold;
+.heading h1 {
+  margin: 0 0 6px;
+}
+
+.heading p {
+  margin: 4px 0;
+  color: var(--ion-color-medium);
+}
+
+.searchbar {
+  padding-inline: 0;
+  margin-top: 8px;
+}
+
+.view-segment {
+  margin: 6px 0 12px;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.compare-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  font-size: 14px;
+}
+
+.compare-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.company-card {
+  margin-inline: 0;
 }
 
 .company-row {
   display: flex;
-  align-items: center;
-  gap: 15px;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .company-logo {
-  width: 65px;
-  height: 65px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
   border-radius: 12px;
   padding: 8px;
   background: #fff;
-  border: 1px solid #ddd;
+  border: 1px solid var(--ion-color-light-shade);
   flex-shrink: 0;
 }
 
 .company-info {
   flex: 1;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .company-info h2 {
   margin: 0;
   font-size: 18px;
+  font-weight: 700;
 }
 
-.company-info p {
-  margin: 5px 0;
-  color: gray;
+.bookmark-btn {
+  margin: -6px -8px -6px 0;
+}
+
+.industry,
+.meta {
+  margin: 4px 0;
+  color: var(--ion-color-medium);
+  font-size: 13px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .rating {
-  color: #e6a000;
-  font-weight: bold;
-  margin: 5px 0;
-}
-
-.company-info small {
-  color: gray;
+  color: #d99000;
+  font-weight: 700;
+  font-size: 14px;
+  margin: 4px 0;
 }
 
 .description {
-  margin-top: 15px;
-  color: #666;
+  margin: 12px 0;
+  color: var(--ion-text-color);
+  opacity: 0.85;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-btn {
+  flex: 1;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--ion-color-medium);
+}
+
+.form-error {
+  color: var(--ion-color-danger);
+  margin: 12px 4px 0;
+  font-size: 14px;
+}
+
+.modal-submit {
+  margin-top: 20px;
 }

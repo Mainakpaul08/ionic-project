@@ -13,7 +13,10 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { UserRole, UserService } from '../services/user.service';
+
+import { CapacitorService, NotificationType } from '../services/capacitor.service';
+import type { UserRole } from '../services/user.service';
+import { UserService } from '../services/user.service';
 
 @Component({
   selector: 'app-signup',
@@ -39,6 +42,7 @@ export class SignupPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly users = inject(UserService);
   private readonly router = inject(Router);
+  private readonly capacitor = inject(CapacitorService);
 
   error = '';
 
@@ -50,9 +54,12 @@ export class SignupPage {
 
   submit(): void {
     this.error = '';
+    void this.capacitor.hideKeyboard();
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error = 'Enter your name, age, and whether you are a student or have a job.';
+      void this.capacitor.hapticNotification(NotificationType.Warning);
       return;
     }
 
@@ -60,9 +67,11 @@ export class SignupPage {
     const message = this.users.signup({ name, age: Number(age), role });
     if (message) {
       this.error = message;
+      void this.capacitor.hapticNotification(NotificationType.Error);
       return;
     }
 
+    void this.capacitor.hapticNotification(NotificationType.Success);
     this.router.navigateByUrl('/home');
   }
 }

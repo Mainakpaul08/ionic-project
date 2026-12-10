@@ -1,0 +1,20 @@
+{
+	"appId": "com.companyreviews.app",
+	"appName": "Company Reviews",
+	"webDir": "www",
+	"plugins": {
+		"StatusBar": {
+			"overlaysWebView": false,
+			"backgroundColor": "#3880ff"
+		},
+		"Keyboard": {
+			"resizeOnFullScreen": true
+		}
+	},
+	"packageClassList": [
+		"AppPlugin",
+		"HapticsPlugin",
+		"KeyboardPlugin",
+		"StatusBarPlugin"
+	]
+}

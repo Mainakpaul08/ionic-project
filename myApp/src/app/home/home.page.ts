@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   IonButton,
@@ -8,33 +9,41 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonModal,
+  IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
+  IonTextarea,
   IonTitle,
+  IonToast,
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { arrowForwardOutline, logOutOutline } from 'ionicons/icons';
-import { AppUser, UserService } from '../services/user.service';
+import {
+  addOutline,
+  arrowForwardOutline,
+  bookmark,
+  bookmarkOutline,
+  closeOutline,
+  gitCompareOutline,
+  locationOutline,
+  logOutOutline,
+} from 'ionicons/icons';
 
-export interface EmployeeReview {
-  author: string;
-  role: string;
-  rating: number;
-  title: string;
-  comment: string;
-  date: string;
-}
+import { CapacitorService, ImpactStyle, NotificationType } from '../services/capacitor.service';
+import type { Company, EmployeeReview } from '../services/company.service';
+import { CompanyService } from '../services/company.service';
+import type { AppUser } from '../services/user.service';
+import { UserService } from '../services/user.service';
 
-export interface Company {
-  name: string;
-  industry: string;
-  rating: number;
-  reviews: number;
-  logo: string;
-  description: string;
-  workCulture: string;
-  cultureHighlights: string[];
-  employeeReviews: EmployeeReview[];
-}
+export type { Company, EmployeeReview };
+type ViewTab = 'all' | 'saved';
+type SortOption = 'rating' | 'reviews' | 'name';
 
 @Component({
   selector: 'app-home',
@@ -42,6 +51,7 @@ export interface Company {
   styleUrls: ['./home.page.scss'],
   standalone: true,
   imports: [
+    ReactiveFormsModule,
     IonButton,
     IonButtons,
     IonCard,
@@ -49,18 +59,106 @@ export interface Company {
     IonContent,
     IonHeader,
     IonIcon,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonModal,
+    IonSearchbar,
+    IonSegment,
+    IonSegmentButton,
+    IonSelect,
+    IonSelectOption,
+    IonTextarea,
     IonTitle,
+    IonToast,
     IonToolbar,
   ],
 })
 export class HomePage {
   private readonly router = inject(Router);
   private readonly users = inject(UserService);
+  private readonly companyService = inject(CompanyService);
+  private readonly capacitor = inject(CapacitorService);
+  private readonly formBuilder = inject(FormBuilder);
 
   user: AppUser | null = null;
 
+  readonly searchTerm = signal('');
+  readonly activeTab = signal<ViewTab>('all');
+  readonly selectedIndustry = signal('all');
+  readonly sortBy = signal<SortOption>('rating');
+  readonly compareSlugs = signal<string[]>([]);
+
+  isAddModalOpen = false;
+  addError = '';
+  toastMessage = '';
+
+  readonly addCompanyForm = this.formBuilder.nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(50)]],
+    industry: ['', [Validators.required, Validators.maxLength(40)]],
+    headquarters: ['', [Validators.required, Validators.maxLength(60)]],
+    size: ['1,000+ employees', [Validators.required, Validators.maxLength(40)]],
+    workModel: ['Hybrid' as 'Hybrid' | 'Remote' | 'On-site', Validators.required],
+    salaryRange: ['$110k – $200k', [Validators.required, Validators.maxLength(40)]],
+    websiteDomain: [''],
+    description: ['', [Validators.required, Validators.maxLength(160)]],
+    workCulture: ['', [Validators.required, Validators.maxLength(500)]],
+  });
+
+  readonly industries = computed(() => {
+    const unique = new Set(this.companyService.companies().map((c) => c.industry));
+    return Array.from(unique).sort((a, b) => a.localeCompare(b));
+  });
+
+  readonly savedCount = computed(() => this.companyService.getBookmarkedSlugs(this.user?.name).length);
+
+  readonly filteredCompanies = computed(() => {
+    const query = this.searchTerm().trim().toLowerCase();
+    const tab = this.activeTab();
+    const industry = this.selectedIndustry();
+    const sort = this.sortBy();
+    const savedSlugs = this.companyService.getBookmarkedSlugs(this.user?.name);
+
+    const list = this.companyService.companies().filter((company) => {
+      if (tab === 'saved' && !savedSlugs.includes(company.slug)) {
+        return false;
+      }
+      if (industry !== 'all' && company.industry !== industry) {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      return (
+        company.name.toLowerCase().includes(query) ||
+        company.industry.toLowerCase().includes(query) ||
+        company.headquarters.toLowerCase().includes(query) ||
+        company.workModel.toLowerCase().includes(query)
+      );
+    });
+
+    return [...list].sort((a, b) => {
+      if (sort === 'reviews') {
+        return b.reviews - a.reviews;
+      }
+      if (sort === 'name') {
+        return a.name.localeCompare(b.name);
+      }
+      return b.rating - a.rating || b.reviews - a.reviews;
+    });
+  });
+
   constructor() {
-    addIcons({ arrowForwardOutline, logOutOutline });
+    addIcons({
+      addOutline,
+      arrowForwardOutline,
+      bookmark,
+      bookmarkOutline,
+      closeOutline,
+      gitCompareOutline,
+      locationOutline,
+      logOutOutline,
+    });
     this.user = this.users.current();
   }
 
@@ -68,158 +166,127 @@ export class HomePage {
     this.user = this.users.current();
   }
 
+  onSearchChange(event: CustomEvent<{ value?: string | null }>): void {
+    this.searchTerm.set(event.detail.value ?? '');
+  }
+
+  onTabChange(event: CustomEvent<{ value?: string | number }>): void {
+    const value = event.detail.value;
+    if (value === 'all' || value === 'saved') {
+      this.activeTab.set(value);
+      void this.capacitor.hapticImpact(ImpactStyle.Light);
+    }
+  }
+
+  onIndustryChange(event: CustomEvent<{ value?: string }>): void {
+    this.selectedIndustry.set(event.detail.value ?? 'all');
+  }
+
+  onSortChange(event: CustomEvent<{ value?: SortOption }>): void {
+    const value = event.detail.value;
+    if (value === 'rating' || value === 'reviews' || value === 'name') {
+      this.sortBy.set(value);
+    }
+  }
+
+  isBookmarked(slug: string): boolean {
+    return this.companyService.isBookmarked(this.user?.name, slug);
+  }
+
+  toggleBookmark(company: Company, event: Event): void {
+    event.stopPropagation();
+    const saved = this.companyService.toggleBookmark(this.user?.name, company.slug);
+    void this.capacitor.hapticImpact(ImpactStyle.Light);
+    this.toastMessage = saved ? `Saved ${company.name}` : `Removed ${company.name} from saved`;
+  }
+
+  isSelectedForCompare(slug: string): boolean {
+    return this.compareSlugs().includes(slug);
+  }
+
+  toggleCompare(company: Company, event: Event): void {
+    event.stopPropagation();
+    const current = this.compareSlugs();
+    if (current.includes(company.slug)) {
+      this.compareSlugs.set(current.filter((item) => item !== company.slug));
+      void this.capacitor.hapticImpact(ImpactStyle.Light);
+      return;
+    }
+    if (current.length >= 2) {
+      this.toastMessage = 'You can compare 2 companies at a time.';
+      void this.capacitor.hapticNotification(NotificationType.Warning);
+      return;
+    }
+    this.compareSlugs.set([...current, company.slug]);
+    void this.capacitor.hapticImpact(ImpactStyle.Light);
+  }
+
+  clearCompare(): void {
+    this.compareSlugs.set([]);
+  }
+
+  openCompare(): void {
+    const [first, second] = this.compareSlugs();
+    void this.capacitor.hapticImpact(ImpactStyle.Medium);
+    this.router.navigate(['/compare'], {
+      queryParams: first && second ? { a: first, b: second } : undefined,
+    });
+  }
+
+  openAddModal(): void {
+    this.addError = '';
+    this.isAddModalOpen = true;
+  }
+
+  closeAddModal(): void {
+    this.isAddModalOpen = false;
+    this.addError = '';
+  }
+
+  submitNewCompany(): void {
+    this.addError = '';
+    void this.capacitor.hideKeyboard();
+
+    if (this.addCompanyForm.invalid) {
+      this.addCompanyForm.markAllAsTouched();
+      this.addError = 'Please complete all required company fields.';
+      void this.capacitor.hapticNotification(NotificationType.Warning);
+      return;
+    }
+
+    const result = this.companyService.addCompany(this.addCompanyForm.getRawValue());
+    if (typeof result === 'string') {
+      this.addError = result;
+      void this.capacitor.hapticNotification(NotificationType.Error);
+      return;
+    }
+
+    this.addCompanyForm.reset({
+      name: '',
+      industry: '',
+      headquarters: '',
+      size: '1,000+ employees',
+      workModel: 'Hybrid',
+      salaryRange: '$110k – $200k',
+      websiteDomain: '',
+      description: '',
+      workCulture: '',
+    });
+    this.isAddModalOpen = false;
+    this.toastMessage = `Added ${result.name} to the directory`;
+    void this.capacitor.hapticNotification(NotificationType.Success);
+  }
+
   logout(): void {
+    void this.capacitor.hapticImpact(ImpactStyle.Medium);
     this.users.logout();
     this.router.navigateByUrl('/login');
   }
 
-  companies: Company[] = [
-    {
-      name: 'Google',
-      industry: 'Technology',
-      rating: 4.5,
-      reviews: 2450,
-      logo: 'https://www.google.com/s2/favicons?domain=google.com&sz=128',
-      description: 'Great work culture and employee benefits.',
-      workCulture:
-        'Teams are collaborative and people are encouraged to share ideas early. Managers set clear goals, then give engineers room to decide how to reach them. Perks and flexibility are strong, though some teams move very fast around launches.',
-      cultureHighlights: [
-        'Open feedback and regular manager check-ins',
-        'Flexible hours and hybrid work on many teams',
-        'Strong benefits, learning budget, and internal moves',
-      ],
-      employeeReviews: [
-        {
-          author: 'Priya S.',
-          role: 'Software Engineer',
-          rating: 5,
-          title: 'Supportive team, real ownership',
-          comment:
-            'I get to own features end to end. Teammates review code carefully and still make time to help. The pace picks up before big launches, but the team protects focus time.',
-          date: 'March 2026',
-        },
-        {
-          author: 'Daniel K.',
-          role: 'Data Analyst',
-          rating: 4,
-          title: 'Great learning, lots of meetings',
-          comment:
-            'The tools and mentors are excellent. I learned more in six months than I expected. Calendar load can be heavy if you do not decline low-priority meetings.',
-          date: 'January 2026',
-        },
-      ],
-    },
-    {
-      name: 'Microsoft',
-      industry: 'Software',
-      rating: 4.4,
-      reviews: 1850,
-      logo: 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=128',
-      description: 'Excellent learning and career opportunities.',
-      workCulture:
-        'The culture is steady and growth-focused. People are expected to collaborate across teams and document decisions. Career paths are clear, and managers usually invest time in coaching. Some groups still feel more formal than others.',
-      cultureHighlights: [
-        'Clear career levels and promotion guidance',
-        'Mentorship and paid learning time',
-        'Respectful, documentation-heavy teamwork',
-      ],
-      employeeReviews: [
-        {
-          author: 'Aisha R.',
-          role: 'Program Manager',
-          rating: 5,
-          title: 'Managers actually coach',
-          comment:
-            'My manager helped me plan the next role instead of only tracking tasks. Cross-team work takes patience, but people are respectful and follow through.',
-          date: 'February 2026',
-        },
-        {
-          author: 'Leo M.',
-          role: 'Software Engineer',
-          rating: 4,
-          title: 'Stable place to grow',
-          comment:
-            'Work-life balance is better than my last job. Projects are well planned. Decisions can take longer because several teams need to agree.',
-          date: 'November 2025',
-        },
-      ],
-    },
-    {
-      name: 'Amazon',
-      industry: 'E-commerce',
-      rating: 3.9,
-      reviews: 3200,
-      logo: 'https://www.google.com/s2/favicons?domain=amazon.com&sz=128',
-      description: 'Fast-paced environment with challenging work.',
-      workCulture:
-        'Work is fast, metric-driven, and ownership is high. People write short documents and are expected to defend their ideas with data. High performers grow quickly. Hours can stretch during peak seasons, and the pace is not for everyone.',
-      cultureHighlights: [
-        'High ownership from day one',
-        'Decisions backed by written docs and metrics',
-        'Intense pace around peak shopping seasons',
-      ],
-      employeeReviews: [
-        {
-          author: 'Noah P.',
-          role: 'Operations Manager',
-          rating: 4,
-          title: 'You learn by owning the outcome',
-          comment:
-            'I was trusted with a live process in my first quarter. The bar is high and feedback is direct. Peak weeks are long, then the team resets.',
-          date: 'December 2025',
-        },
-        {
-          author: 'Meera T.',
-          role: 'Software Engineer',
-          rating: 3,
-          title: 'Challenging, but draining',
-          comment:
-            'The problems are interesting and the impact is obvious. On-call and deadline weeks wore me down. A strong manager makes a big difference here.',
-          date: 'August 2025',
-        },
-      ],
-    },
-    {
-      name: 'Apple',
-      industry: 'Electronics',
-      rating: 4.6,
-      reviews: 1500,
-      logo: 'https://www.google.com/s2/favicons?domain=apple.com&sz=128',
-      description: 'Innovative environment and premium products.',
-      workCulture:
-        'Teams care deeply about craft and keep product details private until launch. Work is focused, polished, and often specialized. Collaboration happens inside a small group more than across the whole company. The result is high quality, with less visibility into other projects.',
-      cultureHighlights: [
-        'High bar for design and product quality',
-        'Small, focused teams with clear roles',
-        'Secrecy around unreleased work',
-      ],
-      employeeReviews: [
-        {
-          author: 'Hannah L.',
-          role: 'Product Designer',
-          rating: 5,
-          title: 'Craft comes first',
-          comment:
-            'People sweat the details, and that shows in the product. Reviews are thoughtful. You will not see much of what other teams are building until it ships.',
-          date: 'April 2026',
-        },
-        {
-          author: 'Omar F.',
-          role: 'Hardware Engineer',
-          rating: 4,
-          title: 'Proud of the work, tight timelines',
-          comment:
-            'The mission is motivating and the team is skilled. Launch calendars are strict. Asking for help inside the group is normal; sharing outside it is not.',
-          date: 'October 2025',
-        },
-      ],
-    }
-  ];
-
-  openCompany(company: Company) {
-    this.router.navigate(['/company-details'], {
-      state: { company }
+  openCompany(company: Company): void {
+    void this.capacitor.hapticImpact(ImpactStyle.Light);
+    this.router.navigate(['/company-details', company.slug], {
+      state: { company },
     });
   }
-
 }

@@ -1,0 +1,97 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Compare Companies</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="picker-row">
+    <ion-select
+      label="Company A"
+      labelPlacement="stacked"
+      interface="popover"
+      [value]="leftSlug()"
+      (ionChange)="onLeftChange($event)"
+    >
+      @for (company of allCompanies(); track company.slug) {
+      <ion-select-option [value]="company.slug">{{ company.name }}</ion-select-option>
+      }
+    </ion-select>
+
+    <ion-button fill="clear" (click)="swapCompanies()" aria-label="Swap companies" class="swap-btn">
+      <ion-icon name="swap-horizontal-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+
+    <ion-select
+      label="Company B"
+      labelPlacement="stacked"
+      interface="popover"
+      [value]="rightSlug()"
+      (ionChange)="onRightChange($event)"
+    >
+      @for (company of allCompanies(); track company.slug) {
+      <ion-select-option [value]="company.slug">{{ company.name }}</ion-select-option>
+      }
+    </ion-select>
+  </div>
+
+  @if (leftCompany(); as left) { @if (rightCompany(); as right) {
+  <div class="header-cards">
+    <ion-card class="summary-card">
+      <ion-card-content>
+        <img [src]="left.logo" [alt]="left.name + ' logo'" class="logo" />
+        <h3>{{ left.name }}</h3>
+        <p>{{ left.industry }}</p>
+        <ion-button size="small" fill="outline" expand="block" (click)="openProfile(left)">View</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="summary-card">
+      <ion-card-content>
+        <img [src]="right.logo" [alt]="right.name + ' logo'" class="logo" />
+        <h3>{{ right.name }}</h3>
+        <p>{{ right.industry }}</p>
+        <ion-button size="small" fill="outline" expand="block" (click)="openProfile(right)">View</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <section class="table-section">
+    <h3>Ratings comparison</h3>
+    @for (row of metrics(); track row.label) {
+    <div class="metric-row">
+      <div class="metric-value" [class.winner]="row.left > row.right">{{ row.left }}{{ row.suffix || '' }}</div>
+      <div class="metric-label">{{ row.label }}</div>
+      <div class="metric-value" [class.winner]="row.right > row.left">{{ row.right }}{{ row.suffix || '' }}</div>
+    </div>
+    }
+  </section>
+
+  <section class="table-section">
+    <h3>Workplace details</h3>
+    <div class="metric-row">
+      <div class="metric-value">{{ left.workModel }}</div>
+      <div class="metric-label">Work Model</div>
+      <div class="metric-value">{{ right.workModel }}</div>
+    </div>
+    <div class="metric-row">
+      <div class="metric-value">{{ left.salaryRange }}</div>
+      <div class="metric-label">Typical Pay</div>
+      <div class="metric-value">{{ right.salaryRange }}</div>
+    </div>
+    <div class="metric-row">
+      <div class="metric-value">{{ left.headquarters }}</div>
+      <div class="metric-label">Headquarters</div>
+      <div class="metric-value">{{ right.headquarters }}</div>
+    </div>
+    <div class="metric-row">
+      <div class="metric-value">{{ left.size }}</div>
+      <div class="metric-label">Size</div>
+      <div class="metric-value">{{ right.size }}</div>
+    </div>
+  </section>
+  } }
+</ion-content>
